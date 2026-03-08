@@ -1,0 +1,49 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id       String   @id @default(uuid())
+  email    String   @unique
+  password String
+  fullName String
+  isActive Boolean  @default(true)
+  roles    String[] @default(["user"])
+
+  travels Travel[]
+
+  @@map("users")
+}
+
+model Travel {
+  id          String   @id @default(uuid())
+  destination String   @unique
+  price       Float    @default(0)
+  description String?
+  slug        String   @unique
+  duration    String   @default("1 day")
+  departure   DateTime @default(now())
+  tags        String[] @default([])
+
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id])
+
+  images TravelImage[]
+
+  @@map("travels")
+}
+
+model TravelImage {
+  id  Int    @id @default(autoincrement())
+  url String @unique
+
+  travelId String?
+  travel   Travel? @relation(fields: [travelId], references: [id], onDelete: Cascade)
+
+  @@map("travel_images")
+}
